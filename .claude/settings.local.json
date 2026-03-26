@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -sL \"https://github.com/rekurt/ymsdk\")",
+      "WebFetch(domain:yandex.ru)",
+      "Bash(go version:*)",
+      "Bash(go build:*)",
+      "Bash(go vet:*)",
+      "Bash(go test:*)",
+      "Bash(go tool:*)"
+    ]
+  }
+}
