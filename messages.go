@@ -84,14 +84,27 @@ func (c *Client) SendMessage(ctx context.Context, req *SendMessageRequest) (*Mes
 	var parsed struct {
 		OK      bool     `json:"ok"`
 		Message *Message `json:"message"`
+		// Flat fields returned by the API for channel messages (no "message" wrapper).
+		MessageID MessageID `json:"message_id"`
+		Chat      Chat      `json:"chat"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&parsed); err != nil {
 		return nil, fmt.Errorf("%w: decode sendText response: %w", ErrInvalidResponse, err)
 	}
-	if !parsed.OK || parsed.Message == nil {
-		return nil, fmt.Errorf("%w: ok=%v message_present=%v", ErrInvalidResponse, parsed.OK, parsed.Message != nil)
+	if !parsed.OK {
+		return nil, fmt.Errorf("%w: ok=false", ErrInvalidResponse)
 	}
-	return parsed.Message, nil
+	if parsed.Message != nil {
+		return parsed.Message, nil
+	}
+	// Channel responses return message_id and chat at the top level.
+	if parsed.MessageID != 0 {
+		return &Message{
+			ID:   parsed.MessageID,
+			Chat: parsed.Chat,
+		}, nil
+	}
+	return nil, fmt.Errorf("%w: ok=true but no message data", ErrInvalidResponse)
 }
 
 // SendFile sends a file attachment via multipart/form-data.
